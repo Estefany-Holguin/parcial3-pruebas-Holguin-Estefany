@@ -2,15 +2,18 @@
 package co.edu.cue.prestalibro.web;
 
 import static org.hamcrest.Matchers.hasSize;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import co.edu.cue.prestalibro.servicio.DetallePrestamo;
 import co.edu.cue.prestalibro.servicio.PrestamoServicio;
 import java.time.LocalDate;
 import java.util.List;
+
+import org.junit.jupiter.api.MediaType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -42,4 +45,25 @@ class PrestamoControllerTest {
         return new DetallePrestamo(id, 1L, "Ana María Gómez", 4L, "El túnel",
                 LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 8), null, 0, "ACTIVO");
     }
+
+    @Test
+    void crearPrestamoDevuelve201() throws Exception {
+        DetallePrestamo prestamo = prestamoActivo(7L);
+        when(servicio.prestar(1L, 4L, LocalDate.of(2026, 12, 1))).thenReturn(prestamo);
+
+        mockMvc.perform(post("/api/prestamos")
+                        .contentType(String.valueOf(MediaType.APPLICATION_JSON))
+                        .content("""
+                                {"estudianteId": 1, "libroId": 4, "fechaPrestamo": "2026-12-01"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", "/api/prestamos/7"))
+                .andExpect(jsonPath("$.id").value(7))
+                .andExpect(jsonPath("$.tituloLibro").value("El túnel"))
+                .andExpect(jsonPath("$.fechaLimite").value("2026-12-08"))
+                .andExpect(jsonPath("$.estado").value("ACTIVO"));
+
+        verify(servicio).prestar(1L, 4L, LocalDate.of(2026, 12, 1));
+    }
+
 }
