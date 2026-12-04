@@ -1,4 +1,4 @@
-# Tercer parcial: PrestaLibro
+cd# Tercer parcial: PrestaLibro
 
 **Asignatura:** Pruebas de Software, Ingeniería de Software, V semestre
 **Fecha:** 3 de diciembre de 2026
@@ -354,14 +354,17 @@ En Moodle, **el link de su repositorio** (`https://github.com/<su-usuario>/parci
 
 ## Mi entrega
 
-**Nombre:**
+**Nombre: Estefany Holguin 
 
 **Cómo ejecuté las pruebas** (sistema operativo y comandos):
+- Utilicé Windows 10, con los comandos de PowerShell que se encontraban en el ReadME
 
 **Casos libres** (qué prueba cada uno):
 
 - Punto 1 (caso 1.4):
+En el punto 1.4 diseñé una prueba que no permite una fecha de devolución anterior a la fecha del préstamo
 - Punto 2 (caso 2.4):
+
 - Punto 3 (caso 3.4):
 
 **Observaciones** (defectos encontrados, dificultades):

@@ -13,6 +13,7 @@ import co.edu.cue.prestalibro.servicio.PrestamoServicio;
 import java.time.LocalDate;
 import java.util.List;
 
+import co.edu.cue.prestalibro.servicio.RecursoNoEncontradoException;
 import org.junit.jupiter.api.MediaType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -65,5 +66,27 @@ class PrestamoControllerTest {
 
         verify(servicio).prestar(1L, 4L, LocalDate.of(2026, 12, 1));
     }
-
+    @Test
+    void prestamoSinFechaDevuelve400ConMensaje() throws Exception {
+        mockMvc.perform(post("/api/prestamos")
+                        .contentType(String.valueOf(MediaType.APPLICATION_JSON))
+                        .content("""
+                                {"estudianteId": 1, "libroId": 4}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensaje").value("La fecha del préstamo es obligatoria"));
+        org.mockito.Mockito.verifyNoInteractions(servicio);
+    }
+    @Test
+    void devolverPrestamoInexistenteDevuelve404ConMensaje() throws Exception {
+        when(servicio.devolver(99L, LocalDate.of(2026, 12, 10)))
+                .thenThrow(new RecursoNoEncontradoException("No existe el préstamo 99"));
+        mockMvc.perform(post("/api/prestamos/99/devolucion")
+                        .contentType(String.valueOf(MediaType.APPLICATION_JSON))
+                        .content("""
+                                {"fechaDevolucion": "2026-12-10"}
+                                """))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.mensaje").value("No existe el préstamo 99"));
+    }
 }
